@@ -1,0 +1,39 @@
+{% extends "base/base.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+<title>Login</title>
+
+{% block 'body' %}
+<img src="{% static 'images/lb.png' %}" class="bg-image" alt="background">
+<div class="auth-container">
+    <div class="reg-card">
+        <div class="text-center">
+            <h2>JBL Login</h2>
+            <div class="login-brand-border"></div>
+            <p class="text-muted small mb-4">Enter your credentials to manage your team.</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="alert alert-danger small py-2">
+                Your username and password didn't match. Please try again.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            
+            {{ form.username|as_crispy_field }}
+            {{ form.password|as_crispy_field }}
+
+            <button type="submit" class="btn-reg">Sign In</button>
+            
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+            <p class="small text-muted mb-0">Don't have a coach account?</p>
+            <a href="{% url 'registration' %}" class="text-dark fw-bold text-decoration-none">Register as a Coach</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

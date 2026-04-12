@@ -1,0 +1,28 @@
+{% extends "base/base.html" %}
+{% load static %}
+<title>Delete Player: {{ player.full_name }}</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 text-center">
+            <div class="card border-danger shadow-lg">
+                <div class="card-body p-5">
+                    <i class="bi bi-exclamation-octagon display-1 text-danger mb-4"></i>
+                    <h3 class="fw-black">REMOVE PLAYER?</h3>
+                    <p class="text-muted">Are you sure you want to delete <strong>{{ player.full_name }}</strong>? This action will also delete all their individual game statistics.</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-danger btn-lg fw-bold">YES, DELETE PERMANENTLY</button>
+                            <a href="{% url 'roster' %}" class="btn btn-light">CANCEL</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

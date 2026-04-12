@@ -1,0 +1,108 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load cloudinary %} {% block 'body' %}
+<style>
+    body { background-color: #121212; color: #ffffff; } 
+    
+    .highlight-header {
+        position: fixed;
+        top: 75px; 
+        left: 0;
+        right: 0;
+        z-index: 1020;
+        background: rgba(18, 18, 18, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid #333;
+    }
+
+    .video-card {
+        background: #1e1e1e;
+        border: 1px solid #2a2a2a;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+        overflow: hidden;
+    }
+
+    .video-card:hover {
+        border-color: #dc3545;
+        transform: translateY(-8px);
+    }
+
+    /* Ratio helper for Cloudinary video tag */
+    .video-wrapper {
+        position: relative;
+        background: #000;
+        width: 100%;
+        aspect-ratio: 16 / 9; /* Modern CSS way to handle aspect ratio */
+    }
+
+    /* Style the internal video tag Cloudinary generates */
+    .video-wrapper video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .video-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #1a1a1a;
+    }
+
+    .fw-black { font-weight: 900; }
+    .x-small { font-size: 0.75rem; }
+</style>
+
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+
+<div class="container" style="padding-top: 140px; padding-bottom: 80px;">
+    <div class="row g-4">
+        {% for highlight in highlights %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card video-card h-100 shadow-lg border-0 rounded-0">
+                
+                <div class="video-wrapper">
+                    {% if highlight.video %}
+                        {% cloudinary_video highlight.video.name controls=True preload="metadata" poster=highlight.thumbnail.name %}
+                    {% else %}
+                        <div class="video-placeholder">
+                            <i class="bi bi-play-circle text-secondary mb-2" style="font-size: 2.5rem;"></i>
+                            <span class="text-muted small italic">Video missing</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body d-flex flex-column">
+                    <h6 class="text-white fw-bold mb-1">{{ highlight.title }}</h6>
+                    <p class="text-muted x-small mb-3">
+                        <i class="bi bi-calendar3 me-1"></i> {{ highlight.created_at|date:"M d, Y" }}
+                    </p>
+                    
+                    <div class="mt-auto pt-3 border-top border-secondary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="small">
+                                <span class="text-danger fw-black">{{ highlight.game.home_team.abbreviation }}</span>
+                                <span class="text-white-50 mx-1">vs</span>
+                                <span class="text-danger fw-black">{{ highlight.game.away_team.abbreviation }}</span>
+                            </div>
+                            <span class="badge bg-danger text-uppercase" style="font-size: 0.6rem;">
+                                {{ highlight.game.game_week.name|default:"Week" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-film text-muted mb-3" style="font-size: 4rem;"></i>
+            <h3 class="text-muted fw-light">The highlight reel is currently empty.</h3>
+            <p class="text-secondary">Check back after the next game day!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

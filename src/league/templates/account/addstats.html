@@ -1,0 +1,50 @@
+{% extends "base/base.html" %}
+{% load static %}
+<title>Add Game Stats</title>
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+<div class="container py-5">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white p-3">
+            <h5 class="m-0 text-uppercase fw-black">Game Scorebook: {{ game }}</h5>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0 text-center">
+                    <thead class="text-uppercase fw-bold">
+                        <tr>
+                            <th class="text-start ps-3" style="min-width: 180px;">Player</th>
+                            <th>PTS</th>
+                            <th>REB</th>
+                            <th>AST</th>
+                            <th>STL</th>
+                            <th>BLK</th>
+                            <th class="table-danger">TO</th> </tr>
+                    </thead>
+                    <tbody>
+                        {% for player in players %}
+                        <tr>
+                            <td class="text-start ps-3">
+                                <span class="fw-bold">#{{ player.jersey_number }}</span> {{ player.last_name }}
+                            </td>
+                            <td><input type="text" name="pts_{{ player.id }}" class="form-control stat-input" value="0" inputmode="numeric" onfocus="this.select()"></td>
+                            <td><input type="text" name="reb_{{ player.id }}" class="form-control stat-input" value="0" inputmode="numeric" onfocus="this.select()"></td>
+                            <td><input type="text" name="ast_{{ player.id }}" class="form-control stat-input" value="0" inputmode="numeric" onfocus="this.select()"></td>
+                            <td><input type="text" name="stl_{{ player.id }}" class="form-control stat-input" value="0" inputmode="numeric" onfocus="this.select()"></td>
+                            <td><input type="text" name="blk_{{ player.id }}" class="form-control stat-input" value="0" inputmode="numeric" onfocus="this.select()"></td>
+                            <td><input type="text" name="tov_{{ player.id }}" class="form-control stat-input border-danger" value="0" inputmode="numeric" onfocus="this.select()"></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card-footer bg-white p-4 text-end">
+                <button type="submit" class="btn btn-danger  px-5 fw-black shadow-sm">SAVE BOX SCORE</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

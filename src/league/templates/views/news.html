@@ -1,0 +1,65 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load cloudinary %} <title>News</title> 
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            {% if featured_news %}
+            <div class="card mb-4 border-0 bg-transparent shadow-none">
+                {% if featured_news.image %}
+                    <img src="{% cloudinary_url featured_news.image.name width=1200 height=600 crop='fill' gravity='auto' fetch_format='auto' quality='auto' %}" 
+                         class="card-img-top rounded shadow" alt="{{ featured_news.title }}">
+                {% else %}
+                    <img src="{% static 'images/def.jpeg' %}" class="card-img-top rounded">
+                {% endif %}
+                
+                <div class="card-body px-0 text-white">
+                    <h2 class="fw-black text-uppercase">{{ featured_news.title }}</h2>
+                    <p class="text-light">{{ featured_news.content|truncatewords:35 }}</p>
+                    <small class="text-white-50">{{ featured_news.created_at|timesince }} ago</small>
+                </div>
+            </div>
+            {% endif %}
+
+            <h5 class="text-white fw-black mb-3 text-uppercase">Latest Updates</h5>
+            {% for news in news_list %}
+            <div class="card mb-3 border-0 shadow-sm overflow-hidden">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-4">
+                        {% if news.image %}
+                            <img src="{% cloudinary_url news.image.name width=400 height=250 crop='fill' gravity='auto' %}" 
+                                 class="img-fluid h-100" alt="{{ news.title }}">
+                        {% else %}
+                            <img src="{% static 'images/default-news.jpg' %}" class="img-fluid">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-1">{{ news.title }}</h6>
+                            <p class="text-muted small mb-2">{{ news.content|truncatewords:20 }}</p>
+                            <small class="text-muted">{{ news.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4 p-3 border-0 shadow-sm bg-dark text-white">
+                <h6 class="fw-black text-danger text-uppercase mb-3">Headlines</h6>
+                {% for story in top_stories %}
+                    <div class="mb-3 {% if not forloop.last %}border-bottom border-secondary pb-3{% endif %}">
+                        <strong class="d-block mb-1">{{ story.title }}</strong>
+                        <small class="text-muted text-uppercase x-small">{{ story.created_at|timesince }} ago</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

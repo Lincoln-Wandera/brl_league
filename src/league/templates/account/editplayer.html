@@ -1,0 +1,65 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load cloudinary %} <title>Edit Player: {{ player.first_name }} {{ player.last_name }}</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0 fw-black text-uppercase">Edit Player: {{ player.first_name }} {{ player.last_name }}</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if player.photo %}
+                        <div class="text-center mb-4">
+                            <p class="small text-muted mb-2 text-uppercase fw-bold">Current Photo</p>
+                            <img src="{% cloudinary_url player.photo.name width=150 height=150 crop='thumb' gravity='face' %}" 
+                                 class="rounded-circle border border-3 border-light shadow-sm" 
+                                 alt="Current Player Photo">
+                        </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="small fw-bold text-uppercase">First Name</label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small fw-bold text-uppercase">Last Name</label>
+                                {{ form.last_name }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small fw-bold text-uppercase">Jersey #</label>
+                                {{ form.jersey_number }}
+                            </div>
+                            <div class="col-md-8">
+                                <label class="small fw-bold text-uppercase">Position</label>
+                                {{ form.position }}
+                            </div>
+                            <div class="col-12">
+                                <label class="small fw-bold text-uppercase">Height</label>
+                                {{ form.height_feet }}
+                            </div>
+                            <div class="col-12">
+                                <label class="small fw-bold text-uppercase">Change Photo</label>
+                                {{ form.photo }}
+                                <div class="form-text x-small text-muted">Leave blank to keep the current photo.</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary fw-bold text-uppercase">Update Player</button>
+                            <a href="{% url 'coach_dashboard' %}" class="btn btn-light border text-uppercase small">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

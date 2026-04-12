@@ -1,0 +1,64 @@
+{% extends "base/base.html" %}
+{% load cloudinary
+{% load static %}
+<title>Add Player</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-dark text-white p-3">
+                    <h5 class="mb-0 fw-black text-uppercase">
+                        <i class="bi bi-person-plus-fill me-2"></i> Add Player: {{ team.name }}
+                    </h5>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <p class="text-muted small mb-4">Enter the player's details below to update your official roster.</p>
+                    
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase">First Name</label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase">Last Name</label>
+                                {{ form.last_name }}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase">Jersey #</label>
+                                {{ form.jersey_number }}
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold small text-uppercase">Position</label>
+                                {{ form.position }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-uppercase">Height (e.g. 6'2")</label>
+                                {{ form.height_feet }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-uppercase">Player Photo</label>
+                                {{ form.photo }}
+                                <div class="form-text">Clear headshot preferred for the league profile.</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-danger btn-lg fw-black text-uppercase">Save to Roster</button>
+                            <a href="{% url 'coach_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

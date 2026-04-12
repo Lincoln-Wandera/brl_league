@@ -1,0 +1,148 @@
+{% extends 'base/base.html' %}
+{% load static %}
+<title>Dashboard</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+<style>
+    :root { --sidebar-w: 260px; --brand-red: #C8102E; --dark-bg: #0f1112; }
+    body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; }
+    
+    /* Layout */ 
+    .sidebar { width: var(--sidebar-w); height:100vh;left: 0; background: var(--dark-bg); position: fixed; color: #fff; z-index: 100; }
+    .main_content { margin-left: var(--sidebar-w); min-height: 80vh; }
+    .topbar { height: 70px; background: #fff; border-bottom: 1px solid #e0e0e0; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* Navigation */
+    .nav-item { padding: 12px 25px; color: #949ca5; text-decoration: none; display: flex; align-items: center; gap: 12px; font-weight: 500; transition: 0.2s; }
+    .nav-item:hover, .nav-item.active { color: #fff; background: #1a1d1f; border-left: 4px solid var(--brand-red); }
+    
+    /* Dashboard Elements */
+    .stat-card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #edf2f7; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .empty-state { border: 2px dashed #cbd5e0; border-radius: 12px; padding: 50px; text-align: center; background: #fff; }
+    .game-action-card { border-left: 4px solid #4a5568; margin-bottom: 10px; transition: 0.2s; }
+    .game-action-card:hover { border-left-color: var(--brand-red); transform: translateX(5px); }
+</style>
+
+<div class="sidebar">
+    <div class="p-4 mb-3"><h4 class="fw-black m-0">BRL <span class="text-danger">COACH</span></h4></div>
+    <div class="d-flex flex-column">
+        <a href="{% url 'coach_dashboard' %}" class="nav-item active"><i class="bi bi-grid-fill"></i> Dashboard</a>
+        <a href="{% url 'roster' %}" class="nav-item"><i class="bi bi-people-fill"></i> Roster</a>
+        <a href="{% url 'cschedule' %}" class="nav-item"><i class="bi bi-calendar-event"></i> Schedule</a>
+        <a href="{% url 'standings' %}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> League Standings</a>
+        
+        <div class="mt-5 pt-5">
+            <form action="{% url 'logout' %}" method="post" class="px-3">
+                {% csrf_token %}
+                <button type="submit" class="nav-item text-danger w-100 text-start border-0 bg-transparent p-0">
+                    <i class="bi bi-box-arrow-left"></i> Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="main_content">
+    <header class="topbar">
+        <div class="fw-bold text-uppercase small text-muted">
+            {% if team %}{{ team.name }}{% else %}Onboarding Stage{% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end">
+                <div class="fw-bold small">{{ coach.full_name }}</div>
+                <div class="text-black" style="font-size: 11px;">Head Coach</div>
+            </div>
+            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                {{ coach.first_name|slice:":1" }}
+            </div>
+        </div>
+    </header>
+
+    <div class="p-4">
+        {% if not team %}
+            <div class="empty-state">
+                <i class="bi bi-shield-lock display-1 text-muted mb-3"></i>
+                <h2 class="fw-black">WELCOME, COACH!</h2>
+                <p class="text-muted mb-4">You haven't registered a team yet.</p>
+                <a href="{% url 'create_team' %}" class="btn btn-dark btn-lg px-5 fw-bold">CREATE YOUR TEAM</a>
+            </div>
+
+        {% elif not players %}
+            <div class="empty-state">
+                <i class="bi bi-person-plus display-1 text-muted mb-3"></i>
+                <h2 class="fw-black">BUILD YOUR ROSTER</h2>
+                <p class="text-muted mb-4">Your team <strong>{{ team.name }}</strong> is ready. Now, add your players to start managing the season.</p>
+                <a href="{% url 'addplayer' %}" class="btn btn-danger btn-lg px-5 fw-bold">ADD PLAYERS</a>
+            </div>
+
+        {% else %}
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-muted small fw-bold text-uppercase mb-1">Players</div>
+                        <div class="h3 text-black m-0">{{ stats.total_players }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-muted small fw-bold text-uppercase mb-1">Upcoming</div>
+                        <div class="h3 text-black m-0">{{ stats.upcoming }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-success small fw-bold text-uppercase mb-1">Wins</div>
+                        <div class="h3 text-black m-0">{{ stats.wins }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-danger small fw-bold text-uppercase mb-1">Losses</div>
+                        <div class="h3 text-black m-0">{{ stats.losses }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold py-3">POST-GAME LOGGING</div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-3">Select a recently completed game to enter player statistics.</p>
+                            {% for game in recent_games %}
+                            <div class="card game-action-card shadow-sm p-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-bold">{{ game.away_team.abbreviation }} @ {{ game.home_team.abbreviation }}</span>
+                                        <div class="text-muted extra-small">{{ game.game_date|date:"M d, Y" }}</div>
+                                    </div>
+                                    <a href="{% url 'addgamestats' game.id %}" class="btn btn-sm btn-dark">ADD STATS</a>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-4 text-muted">No completed games found to log stats.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold py-3">QUICK ACTIONS</div>
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'addplayer' %}" class="list-group-item list-group-item-action py-3">
+                                <i class="bi bi-person-plus me-2"></i> Add New Player
+                            </a>
+                            <a href="" class="list-group-item list-group-item-action py-3">
+                                <i class="bi bi-pencil-square me-2"></i> Edit Team Identity
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% url '' game.id %}

@@ -1,0 +1,85 @@
+{% extends "base/base.html" %}
+{% load static %}
+<title>{{ team.name }} Schedule</title>
+
+{% block 'body' %}
+<style>
+    body { background-color: #f4f7f6; }
+    .fixed-header {
+        z-index: 1030;
+        margin-top: 56px; /* Adjust for main navbar */
+        background: #fff;
+    }
+    .game-card {
+        border-radius: 12px;
+        transition: transform 0.2s;
+    }
+    .game-card:hover {
+        transform: scale(1.01);
+    }
+    .date-box {
+        min-width: 100px;
+        background: #e9ecef;
+        border-radius: 8px;
+    }
+</style>
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+
+<div class="fixed-header border-bottom shadow-sm">
+    <div class="container py-3">
+        <div class="d-flex align-items-center">
+            <div class="me-3">
+                <h1 class="h4 fw-black text-uppercase m-0">{{ team.name }}</h1>
+                <span class="badge bg-danger">SCHEDULE</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container" style="padding-top: 140px; padding-bottom: 50px;">
+    <div class="row">
+        {% for game in games %}
+        <div class="col-12 mb-4">
+            <div class="card game-card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="d-flex align-items-center p-3">
+                        <div class="date-box text-center p-3 me-4">
+                            <div class="fw-bold text-danger">{{ game.game_date|date:"M" }}</div>
+                            <div class="h3 fw-black m-0">{{ game.game_date|date:"d" }}</div>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <div class="text-muted small text-uppercase fw-bold">{{ game.game_week.name|default:"Season Game" }}</div>
+                            <h5 class="fw-bold mb-1">
+                                {% if game.home_team == team %}
+                                    vs {{ game.away_team.name }} 
+                                {% else %}
+                                    @ {{ game.home_team.name }}
+                                {% endif %}
+                            </h5>
+                            <div class="small text-muted">
+                                <i class="bi bi-geo-alt-fill me-1"></i> {{ game.venue }}
+                            </div>
+                        </div>
+
+                        <div class="text-end pe-3 border-start ps-4">
+                            {% if game.status == 'completed' %}
+                                <div class="h4 fw-black m-0">{{ game.score_display }}</div>
+                                <span class="badge bg-dark">Final</span>
+                            {% else %}
+                                <div class="h6 fw-bold text-uppercase m-0">{{ game.game_date|time:"H:i" }}</div>
+                                <span class="badge bg-light text-dark border">{{ game.get_status_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-white">No games scheduled for this team yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

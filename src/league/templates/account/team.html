@@ -1,0 +1,62 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load cloudinary %} 
+<title>Team Profile</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+<div class="form-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card form-card">
+                    <div class="form-header text-center">
+                        <h4 class="mb-0 fw-black">{% if form.instance.pk %}Edit Team{% else %}Create Your Team{% endif %}</h4>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <p class="text-muted small mb-4 text-center">
+                            Please provide your team's official identity for the BRL 2026 Season.
+                        </p>
+                        
+                        <form method="post" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    {{ form.name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.abbreviation|as_crispy_field }}
+                                </div>
+                            </div>
+
+                            {{ form.team_colors|as_crispy_field }}
+                            
+                            <div class="mb-4">
+                                {{ form.logo|as_crispy_field }}
+                                
+                                {% if form.instance.logo %}
+                                    <div class="mt-3 text-center p-3 bg-light rounded border">
+                                        <small class="d-block text-muted text-uppercase fw-bold mb-2">Current Logo</small>
+                                        <img src="{% cloudinary_url form.instance.logo.name height=100 crop='scale' fetch_format='auto' %}" 
+                                             alt="{{ form.instance.name }} logo" 
+                                             style="max-height: 80px; object-fit: contain;">
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-reg text-uppercase fw-bold">
+                                    {% if form.instance.pk %}Update Team Profile{% else %}Register Team{% endif %}
+                                </button>
+                                <a href="{% url 'coach_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

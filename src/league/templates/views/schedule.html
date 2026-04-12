@@ -1,0 +1,108 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load cloudinary %} 
+<title>Schedule</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">        
+        <div class="dropdown text-white">
+            <button class="btn btn-light dropdown-toggle fw-bold text-uppercase" type="button" id="weekDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                Week {{ selected_week.week_number }}
+            </button>
+            <ul class="dropdown-menu shadow" aria-labelledby="weekDropdown">
+                {% for w in all_weeks %}
+                    <li>
+                        <a class="dropdown-item {% if w.id == selected_week.id %}active{% endif %}" href="?week={{ w.id }}">
+                            Week {{ w.week_number }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <h5 class="text-uppercase text-white fw-black mb-3 border-bottom border-secondary pb-2">
+            Week {{ selected_week.week_number }} {% if selected_week.name %}- {{ selected_week.name }}{% endif %}
+            {% if selected_week.is_current_week %}
+                <span class="badge bg-danger ms-2 animate-pulse" style="font-size: 0.7rem;">CURRENT WEEK</span>
+            {% endif %}
+        </h5>
+
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            {% for game in games %}
+            <div class="col">
+                <div class="card h-100 bg-dark text-white border-secondary shadow-sm">
+                    <div class="card-body d-flex align-items-center p-3">
+                        
+                        <div class="flex-grow-1 border-end border-secondary pe-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center">
+                                    {% if game.home_team.logo %}
+                                        <img src="{% cloudinary_url game.home_team.logo.name height=48 crop='scale' fetch_format='auto' %}" 
+                                             width="24" height="24" class="me-2 object-fit-contain" alt="{{ game.home_team.abbreviation }}">
+                                    {% endif %}
+                                    <span class="fw-bold">{{ game.home_team.name }}</span>
+                                </div>
+                                <span class="h5 mb-0 fw-black {% if game.status == 'live' %}text-danger{% endif %}">
+                                    {{ game.home_score|default:"" }}
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    {% if game.away_team.logo %}
+                                        <img src="{% cloudinary_url game.away_team.logo.name height=48 crop='scale' fetch_format='auto' %}" 
+                                             width="24" height="24" class="me-2 object-fit-contain" alt="{{ game.away_team.abbreviation }}">
+                                    {% endif %}
+                                    <span class="fw-bold">{{ game.away_team.name }}</span>
+                                </div>
+                                <span class="h5 mb-0 fw-black {% if game.status == 'live' %}text-danger{% endif %}">
+                                    {{ game.away_score|default:"" }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="ps-3 text-center" style="min-width: 100px;">
+                            {% if game.status == 'completed' %}
+                                <div class="small text-secondary mb-1 fw-bold text-uppercase" style="font-size: 0.6rem;">Final</div>
+                                <a href="{% url 'results_view' selected_week.id %}" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.7rem;">RECAP</a>
+                            {% elif game.status == 'live' %}
+                                <div class="small text-danger fw-black mb-1 animate-pulse">● LIVE</div> 
+                                <a href="#" class="btn btn-sm btn-danger py-0 px-2 text-white fw-bold" style="font-size: 0.7rem;">STATS</a>
+                            {% else %}
+                                <div class="small text-white-50 mb-1 fw-bold">{{ game.game_date|date:"H:i" }}</div>
+                                <div class="x-small text-muted mb-1" style="font-size: 0.6rem;">{{ game.game_date|date:"M d" }}</div>
+                                <a href="#" class="btn btn-sm btn-outline-secondary py-0 px-2 text-white" style="font-size: 0.7rem;">PREVIEW</a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12 text-center text-white py-5">
+                    <i class="bi bi-calendar-x text-muted display-4 d-block mb-3"></i>
+                    <h4 class="fw-light">No games scheduled for this week yet.</h4>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-black { font-weight: 900; }
+    .card { transition: all 0.2s ease; border: 1px solid #333 !important; }
+    .card:hover { transform: translateY(-3px); border-color: #dc3545 !important; }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.4; }
+        100% { opacity: 1; }
+    }
+    .animate-pulse { animation: pulse 1.5s infinite; }
+</style>
+{% endblock %}

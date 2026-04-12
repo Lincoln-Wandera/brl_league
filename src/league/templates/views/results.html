@@ -1,0 +1,132 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load cloudinary %} 
+<title>Games</title>
+
+{% block 'body' %}
+<img src="{% static 'images/bg.jpeg' %}" class="bg-image" alt="background">
+
+<div class="results-page">
+    <div class="container pt-3">
+        
+        <div class="week-scroller mb-4">
+            {% for week in all_weeks %}
+                <a href="{% url 'results_view' week.id %}" 
+                   class="week-link {% if week.id == game_week.id %}active{% endif %}">
+                    WEEK {{ week.week_number }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="mb-4">
+            <h1 class="fw-black text-uppercase m-0" style="letter-spacing: -1px;">
+                {{ game_week.name|default:"Game Results" }}
+            </h1>
+            <p class="text-secondary small">Season 2026 | JBL Official Scores</p>
+        </div>
+
+        {% for game in results %}
+        <div class="game-card">
+            <div class="score-section">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="team-info">
+                        {% if game.away_team.logo %}
+                            <img src="{% cloudinary_url game.away_team.logo.name height=60 crop='scale' fetch_format='auto' %}" 
+                                 class="team-logo" alt="{{ game.away_team.abbreviation }}">
+                        {% endif %}
+                        <span class="fw-bold">{{ game.away_team.name }}</span>
+                        <small class="text-muted">{{ game.away_team.abbreviation }}</small>
+                    </div>
+
+                    <div class="score-display {% if game.away_score > game.home_score %}fw-black{% else %}text-muted{% endif %}">
+                        {{ game.away_score }}
+                    </div>
+
+                    <div class="text-center px-2">
+                        <div class="game-status mb-1">
+                            <span class="status-dot"></span> {{ game.status|upper }}
+                        </div>
+                        <small class="text-muted fw-bold" style="font-size: 0.7rem;">{{ game.game_date|date:"M d, Y" }}</small>
+                    </div>
+
+                    <div class="score-display {% if game.home_score > game.away_score %}fw-black{% else %}text-muted{% endif %}">
+                        {{ game.home_score }}
+                    </div>
+
+                    <div class="team-info text-end">
+                        {% if game.home_team.logo %}
+                            <img src="{% cloudinary_url game.home_team.logo.name height=60 crop='scale' fetch_format='auto' %}" 
+                                 class="team-logo" alt="{{ game.home_team.abbreviation }}">
+                        {% endif %}
+                        <span class="fw-bold">{{ game.home_team.name }}</span>
+                        <small class="text-muted">{{ game.home_team.abbreviation }}</small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <a href="{% url 'highlights' %}" class="btn-nba">▶ Watch</a>
+                    <a href="{% url 'player_stats' %}" class="btn-nba">Box Score</a>
+                </div>
+            </div>
+
+            <div class="leaders-section">
+                <div class="leaders-title d-flex justify-content-between">
+                    <span>GAME LEADERS</span>
+                    <span>PTS REB AST</span>
+                </div>
+                
+                {% if game.away_leader %}
+                <div class="leader-row">
+                    {% if game.away_leader.player.photo %}
+                        <img src="{% cloudinary_url game.away_leader.player.photo.name width=100 height=100 crop='thumb' gravity='face' %}" 
+                             class="leader-img" alt="Player">
+                    {% else %}
+                        <img src="{% static 'images/pfp.jpeg' %}" class="leader-img" alt="Default">
+                    {% endif %}
+                    <div>
+                        <div class="small fw-bold">{{ game.away_leader.player.full_name }}</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">
+                            {{ game.away_team.abbreviation }} | #{{ game.away_leader.player.jersey_number }} | {{ game.away_leader.player.position }}
+                        </div>
+                    </div>
+                    <div class="leader-stats">
+                        {{ game.away_leader.points }} &nbsp; {{ game.away_leader.total_rebounds }} &nbsp; {{ game.away_leader.assists }}
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-muted small py-2">Away stats pending...</div>
+                {% endif %}
+
+                {% if game.home_leader %}
+                <div class="leader-row border-top">
+                    {% if game.home_leader.player.photo %}
+                        <img src="{% cloudinary_url game.home_leader.player.photo.name width=100 height=100 crop='thumb' gravity='face' %}" 
+                             class="leader-img" alt="Player">
+                    {% else %}
+                        <img src="{% static 'images/pfp.jpeg' %}" class="leader-img" alt="Default">
+                    {% endif %}
+                    <div>
+                        <div class="small fw-bold">{{ game.home_leader.player.full_name }}</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">
+                            {{ game.home_team.abbreviation }} | #{{ game.home_leader.player.jersey_number }} | {{ game.home_leader.player.position }}
+                        </div>
+                    </div>
+                    <div class="leader-stats">
+                        {{ game.home_leader.points }} &nbsp; {{ game.home_leader.total_rebounds }} &nbsp; {{ game.home_leader.assists }}
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-muted small py-2 border-top">Home stats pending...</div>
+                {% endif %}
+            </div>
+    
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <h3 class="text-white">No completed games found for this week.</h3>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}
